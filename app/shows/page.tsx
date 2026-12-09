@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import LikeButton from "./LikeButton";
 
 type Show = { id: number; name: string; image: { medium: string } | null };
 
@@ -10,11 +11,11 @@ async function ShowList() {
   return (
     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
       {shows.map((show) => (
-        <li key={show.id}>
-          <Link
-            href={`/shows/${show.id}`}
-            className="block overflow-hidden rounded-lg border border-zinc-200 transition hover:shadow-md dark:border-zinc-800"
-          >
+        <li
+          key={show.id}
+          className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
+        >
+          <Link href={`/shows/${show.id}`} className="block transition hover:opacity-90">
             {show.image ? (
               <img
                 src={show.image.medium}
@@ -28,6 +29,9 @@ async function ShowList() {
             )}
             <span className="block p-2 text-sm font-medium">{show.name}</span>
           </Link>
+          <div className="flex gap-2 p-2 pt-0">
+            <LikeButton showName={show.name} />
+          </div>
         </li>
       ))}
     </ul>
