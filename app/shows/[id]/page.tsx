@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { notFound } from "next/navigation";
 
 type Show = {
   id: number;
@@ -17,17 +17,8 @@ export default async function ShowDetail({
   const { id } = await params; // im App Router ist params ein Promise -> await
   const res = await fetch(`https://api.tvmaze.com/shows/${id}`);
 
-  if (!res.ok) {
-    return (
-      <main className="mx-auto w-full max-w-3xl p-6">
-        <h1 className="text-2xl font-semibold">Serie nicht gefunden</h1>
-        <p className="mt-2">Zu der ID „{id}“ gibt es leider keine Serie.</p>
-        <Link href="/shows" className="mt-4 inline-block underline">
-          ← Zurück zur Liste
-        </Link>
-      </main>
-    );
-  }
+  if (res.status === 404) notFound();
+  if (!res.ok) throw new Error(`TVMaze antwortete mit Status ${res.status}`);
 
   const show: Show = await res.json();
 
