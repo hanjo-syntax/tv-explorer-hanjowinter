@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Calendar, Star, Tags } from "lucide-react";
 
 type Show = {
   id: number;
@@ -31,10 +32,17 @@ export default async function ShowDetail({
         {show.image && (
           <img src={show.image.medium} alt={show.name} className="mb-4" />
         )}
-        <p>Genres: {show.genres.join(", ") || "—"}</p>
-        <p>
-          Premiered: {show.premiered ?? "—"} · Rating:{" "}
-          {show.rating.average ?? "—"}
+        <p className="flex items-center gap-2">
+          <Tags className="size-4" aria-hidden />
+          Genres: {show.genres.join(", ") || "—"}
+        </p>
+        <p className="flex items-center gap-2">
+          <Calendar className="size-4" aria-hidden />
+          Premiered: {show.premiered ?? "—"}
+        </p>
+        <p className="flex items-center gap-2">
+          <Star className="size-4" aria-hidden />
+          Rating: {show.rating.average ?? "—"}
         </p>
       </article>
     </main>

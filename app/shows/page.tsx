@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { revalidatePath } from "next/cache";
 import { Suspense } from "react";
+import { BookmarkCheck, BookmarkPlus, ImageOff } from "lucide-react";
 import LikeButton from "./LikeButton";
 import { watchlist } from "./watchlist-store";
 
@@ -38,20 +39,26 @@ async function ShowList() {
                   className="aspect-[2/3] w-full object-cover"
                 />
               ) : (
-                <div className="flex aspect-[2/3] w-full items-center justify-center bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-900">
+                <div className="flex aspect-[2/3] w-full flex-col items-center gap-2 justify-center bg-zinc-100 text-sm text-zinc-500 dark:bg-zinc-900">
+                  <ImageOff className="size-8" aria-hidden />
                   Kein Bild
                 </div>
               )}
               <span className="block p-2 text-sm font-medium">{show.name}</span>
             </Link>
-            <div className="flex gap-2 p-2 pt-0">
+            <div className="flex flex-wrap gap-2 p-2 pt-0">
               <LikeButton showName={show.name} />
               <form action={addToWatchlist.bind(null, show.name)}>
                 <button
                   type="submit"
-                  className="rounded bg-zinc-100 px-2 py-1 text-sm hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                  className="flex items-center gap-1 rounded bg-zinc-100 px-2 py-1 text-sm hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                 >
-                  ＋ Watchlist
+                  {watchlist.includes(show.name) ? (
+                    <BookmarkCheck className="size-4" aria-hidden />
+                  ) : (
+                    <BookmarkPlus className="size-4" aria-hidden />
+                  )}
+                  Watchlist
                 </button>
               </form>
             </div>
