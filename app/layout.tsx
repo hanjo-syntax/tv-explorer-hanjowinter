@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { Tv } from "lucide-react";
+import NavLink from "./NavLink";
+import RandomButton from "./RandomButton";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,8 +29,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <header className="flex items-center gap-2 border-b border-zinc-200 px-6 py-3 text-lg font-semibold dark:border-zinc-800">
-<Tv className="size-5" aria-hidden />
+          <Tv className="size-5" aria-hidden />
           My TV Explorer
+          <nav className="ml-auto flex items-center gap-3 text-sm font-normal">
+            {/* usePathname() braucht bei dynamischen Routen ein Suspense */}
+            <Suspense fallback={<span>Shows</span>}>
+              <NavLink href="/shows">Shows</NavLink>
+            </Suspense>
+            <RandomButton />
+          </nav>
         </header>
         {children}
       </body>
