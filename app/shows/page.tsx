@@ -11,7 +11,7 @@ type Show = { id: number; name: string; image: { medium: string } | null };
 async function addToWatchlist(name: string) {
   "use server";
   if (!watchlist.includes(name)) watchlist.push(name);
-  revalidatePath("/shows"); // Seite nach der Änderung neu rendern lassen
+  revalidatePath("/shows"); 
 }
 
 async function ShowList({
@@ -20,6 +20,9 @@ async function ShowList({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams; // ?q=breaking
+
+  // Künstliche Verzögerung, damit der Suspense-Platzhalter sichtbar wird.
+  await new Promise((resolve) => setTimeout(resolve, 1000));
 
   let shows: Show[];
   if (q) {
@@ -85,6 +88,28 @@ async function ShowList({
   );
 }
 
+// Platzhalter: eine Reihe leerer Karten im gleichen Raster wie die echte Liste.
+function ShowListSkeleton() {
+  return (
+    <ul
+      className="grid animate-pulse grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4"
+      aria-busy="true"
+      aria-label="Serien werden geladen"
+    >
+      {Array.from({ length: 4 }, (_, i) => (
+        <li
+          key={i}
+          className="overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800"
+        >
+          <div className="aspect-[2/3] w-full bg-zinc-200 dark:bg-zinc-800" />
+          <div className="m-2 h-4 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
+          <div className="m-2 mt-4 h-7 w-1/2 rounded bg-zinc-200 dark:bg-zinc-800" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function ShowsPage({
   searchParams,
 }: {
@@ -97,7 +122,7 @@ export default function ShowsPage({
       <Suspense>
         <Search />
       </Suspense>
-      <Suspense fallback={<p>Lade Serien…</p>}>
+      <Suspense fallback={<ShowListSkeleton />}>
         <ShowList searchParams={searchParams} />
       </Suspense>
     </main>
