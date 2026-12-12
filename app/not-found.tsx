@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, SearchX } from "lucide-react";
 
-// Globale 404-Seite: greift bei URLs, zu denen es keine Route gibt.
 export default function NotFound() {
   return (
     <main className="mx-auto w-full max-w-3xl p-6">

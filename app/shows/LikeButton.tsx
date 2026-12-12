@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { Heart } from "lucide-react";
 
-// Kleine Client-Island: nur der Button braucht State + onClick,
-// der Rest der Karte (und der Seite) bleibt Server-gerendert.
 export default function LikeButton({ showName }: { showName: string }) {
   const [liked, setLiked] = useState(false);
 
