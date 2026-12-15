@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { watchlist } from "../watchlist-store";
+import { getWatchlist } from "../watchlist-store";
 
 // Der Speicher ändert sich zur Laufzeit -> nicht in die statische Hülle prerendern.
 async function WatchlistItems() {
   await connection();
+  const watchlist = await getWatchlist();
 
   return (
     <ul className="list-disc pl-5">

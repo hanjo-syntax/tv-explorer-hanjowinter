@@ -4,14 +4,15 @@ import { Suspense } from "react";
 import { BookmarkCheck, BookmarkPlus, ImageOff } from "lucide-react";
 import LikeButton from "./LikeButton";
 import Search from "./Search";
-import { watchlist } from "./watchlist-store";
+import { addToWatchlist, getWatchlist } from "./watchlist-store";
 
 type Show = { id: number; name: string; image: { medium: string } | null };
 
-async function addToWatchlist(name: string) {
+async function addShow(name: string) {
   "use server";
-  if (!watchlist.includes(name)) watchlist.push(name);
-  revalidatePath("/shows"); 
+  await addToWatchlist(name);
+  revalidatePath("/shows"); // Seite nach der Änderung neu rendern lassen
+  revalidatePath("/shows/watchlist");
 }
 
 async function ShowList({
@@ -20,6 +21,7 @@ async function ShowList({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams; // ?q=breaking
+  const watchlist = await getWatchlist();
 
   // Künstliche Verzögerung, damit der Suspense-Platzhalter sichtbar wird.
   await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -67,7 +69,7 @@ async function ShowList({
             </Link>
             <div className="flex flex-wrap gap-2 p-2 pt-0">
               <LikeButton showName={show.name} />
-              <form action={addToWatchlist.bind(null, show.name)}>
+              <form action={addShow.bind(null, show.name)}>
                 <button
                   type="submit"
                   className="flex items-center gap-1 rounded bg-zinc-100 px-2 py-1 text-sm hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800"

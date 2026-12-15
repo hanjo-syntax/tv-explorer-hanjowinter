@@ -9,6 +9,9 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@neon/config": "^1.14.22",
+    "@neon/env": "^2.1.25",
+    "@neondatabase/serverless": "^1.2.2",
     "lucide-react": "^1.89.0",
     "next": "16.5.0",
     "react": "19.3.1",
