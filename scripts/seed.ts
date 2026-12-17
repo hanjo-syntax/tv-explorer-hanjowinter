@@ -14,7 +14,7 @@ if (!databaseUrl) {
 const sql = neon(databaseUrl);
 
 async function runSeed() {
-   await sql`INSERT INTO watchlist (name, show_id) VALUES ('My Watchlist', 1) ON CONFLICT DO NOTHING`;
+   await sql`INSERT INTO watchlist (name, show_id) VALUES ('Under the Dome', 1) ON CONFLICT DO NOTHING`;
 }
 
 runSeed();
