@@ -13,4 +13,8 @@ if (!databaseUrl) {
 
 const sql = neon(databaseUrl);
 
-await sql`INSERT INTO watchlist (name) VALUES ('Breaking Bad') ON CONFLICT DO NOTHING`;
+async function runSeed() {
+    await sql`INSERT INTO team (name) VALUES ('bulbasaur'), ('charmander'), ('squirtle')`;
+}
+
+runSeed();
