@@ -4,20 +4,25 @@
 // If you run this script in production, it will exit immediately without making any changes to the database.
 import { neon } from "@neondatabase/serverless";
 
-if (process.env.VERCEL_ENV === "production") process.exit(0);
-
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL EMPTY");
-}
-
-const sql = neon(databaseUrl);
-
 async function runSeed() {
-   await sql`INSERT INTO watchlist (name, show_id) VALUES ('Under the Dome', 1) ON CONFLICT DO NOTHING`;
+  if (process.env.VERCEL_ENV === "production") return;
+
+  const userId = process.env.SEED_USER_ID;
+  if (!userId) {
+    console.log("Seed übersprungen: SEED_USER_ID ist nicht gesetzt.");
+    return;
+  }
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error("DATABASE_URL EMPTY");
+  const sql = neon(databaseUrl);
+  await sql`INSERT INTO watchlist (user_id, name, show_id) VALUES (${userId}, 'Under the Dome', 1) ON CONFLICT (user_id, show_id) DO NOTHING`;
 }
 
-runSeed();
+runSeed().catch((error: unknown) => {
+  console.error(error);
+  process.exitCode = 1;
+});
 
 //TODO: Add more seed data as needed.
 // SCENARIOS FOR ADDITIVE SEED DATA:
