@@ -1,5 +1,56 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Neon Auth und persönliche Watchlists
+
+Das Projekt verwendet das installierte `@neondatabase/auth` SDK. `/login` bietet
+Anmeldung und Registrierung per E-Mail/Passwort; nach erfolgreicher Anmeldung
+öffnet sich `/shows/watchlist`. Der Header zeigt den Nutzer und einen Logout.
+
+1. Neon Auth auf demselben Branch und derselben Datenbank wie `DATABASE_URL`
+   aktivieren. Die vollständige Auth URL aus **Settings → Better Auth** kopieren.
+2. In `.env.local` die Werte `DATABASE_URL`, `NEON_AUTH_BASE_URL` und
+   `NEON_AUTH_COOKIE_SECRET` setzen. Das Cookie-Secret mit
+   `openssl rand -base64 32` erzeugen. `.env.local` wird von Git ignoriert.
+3. Für die bestehende Datenbank **einmalig**
+   [`db/migrations/001_watchlist_user.sql`](db/migrations/001_watchlist_user.sql)
+   im Neon SQL Editor ausführen, bevor die neue Watchlist benutzt wird.
+   [`db/schema.sql`](db/schema.sql) beschreibt das Zielschema für neue Installationen;
+   `CREATE TABLE IF NOT EXISTS` migriert keine vorhandene Tabelle.
+4. `npm run dev` starten. Ein Konto unter `/login` erstellen und anmelden.
+   Falls Neon E-Mail-Verifizierung verlangt, zuerst die E-Mail bestätigen.
+
+Alte Watchlist-Zeilen bleiben ohne Besitzer erhalten und werden keinem Nutzer
+angezeigt. Neue Einträge benötigen eine `user_id`. Nach gezielter Zuordnung der
+Altbestände an die passende ID aus `neon_auth.user` kann die Umstellung mit
+folgenden Befehlen abgeschlossen werden:
+
+```sql
+ALTER TABLE public.watchlist VALIDATE CONSTRAINT watchlist_owner_required;
+ALTER TABLE public.watchlist ALTER COLUMN user_id SET NOT NULL;
+ALTER TABLE public.watchlist DROP CONSTRAINT watchlist_owner_required;
+```
+
+Der eindeutige Schlüssel ist jetzt `(user_id, show_id)`: dieselbe Serie kann
+mehreren Nutzern gehören.
+
+Jeder Lese- und Schreibzugriff ermittelt die Session auf dem Server. Die Nutzer-ID
+wird nie aus Formularfeldern übernommen. Die Autorisierung erfolgt in der
+Anwendung; es werden keine eigenen RLS-Regeln oder Auth-Tabellen angelegt.
+
+Für Vercel dieselben drei Env-Variablen für die jeweiligen Umgebungen setzen und
+die App-Domain bei Neon als Trusted Domain eintragen. Als Build Command genügt
+`npm run build`. `npm run seed` überspringt Produktion und läuft sonst nur mit
+expliziter `SEED_USER_ID` eines vorhandenen Testnutzers; für einen lokalen Seed
+kann man `node --env-file=.env.local --import tsx scripts/seed.ts` verwenden.
+
+Manueller Funktionstest nach der Migration:
+
+- Abgemeldet `/shows/watchlist` öffnen: Weiterleitung nach `/login`.
+- Nutzer A meldet sich an, speichert eine Serie und lädt die Seite neu.
+- Nutzer A meldet sich ab; Nutzer B sieht eine leere eigene Liste.
+- Nutzer B speichert dieselbe Serie und entfernt sie wieder. Bei A bleibt sie erhalten.
+- Ein falsches Passwort zeigt einen Fehler; Logout entfernt die Anmeldung im Header.
+
 ## Getting Started
 
 First, run the development server:

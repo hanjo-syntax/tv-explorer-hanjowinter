@@ -1,23 +1,31 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { revalidatePath } from "next/cache";
-import { connection } from "next/server";
+import { requireUser } from "@/lib/auth/session";
 import { Trash2 } from "lucide-react";
 import { getWatchlist, removeFromWatchlist } from "../watchlist-store";
 
-async function removeShow(name: string) {
+async function removeShow(showId: number) {
   "use server";
-  await removeFromWatchlist(name);
+  await removeFromWatchlist(showId);
   revalidatePath("/shows");
   revalidatePath("/shows/watchlist");
 }
 
 // Der Speicher ändert sich zur Laufzeit -> nicht in die statische Hülle prerendern.
 async function WatchlistItems() {
-  await connection();
+  await requireUser();
   const watchlist = await getWatchlist();
 
-  if (!watchlist.length) return <p>empty</p>;
+  if (!watchlist.length)
+    return (
+      <p>
+        Deine Watchlist ist noch leer.{" "}
+        <Link href="/shows" className="underline">
+          Serien entdecken
+        </Link>
+      </p>
+    );
 
   return (
     <ul className="space-y-2">
@@ -26,7 +34,7 @@ async function WatchlistItems() {
           <Link href={`/shows/${showId}`} className="underline">
             {name}
           </Link>
-          <form action={removeShow.bind(null, name)}>
+          <form action={removeShow.bind(null, showId)}>
             <button
               type="submit"
               aria-label={`${name} entfernen`}

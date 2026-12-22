@@ -5,6 +5,7 @@ import { BookmarkCheck, BookmarkPlus, ImageOff } from "lucide-react";
 import LikeButton from "./LikeButton";
 import Search from "./Search";
 import { addToWatchlist, getWatchlist } from "./watchlist-store";
+import { getCurrentUser } from "@/lib/auth/session";
 
 type Show = { id: number; name: string; image: { medium: string } | null };
 
@@ -21,7 +22,8 @@ async function ShowList({
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q } = await searchParams; // ?q=breaking
-  const watchlist = (await getWatchlist()).map((item) => item.name);
+  const user = await getCurrentUser();
+  const watchlist = user ? await getWatchlist() : [];
 
   // Künstliche Verzögerung, damit der Suspense-Platzhalter sichtbar wird.
   await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -41,7 +43,13 @@ async function ShowList({
   return (
     <>
       <p className="mb-4 text-sm">
-        Watchlist: {watchlist.join(", ") || "empty"}
+        {user ? (
+          `Watchlist: ${watchlist.map((item) => item.name).join(", ") || "noch leer"}`
+        ) : (
+          <Link href="/login" className="underline">
+            Anmelden, um deine Watchlist zu nutzen
+          </Link>
+        )}
       </p>
       <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {shows.map((show) => (
@@ -69,19 +77,29 @@ async function ShowList({
             </Link>
             <div className="flex flex-wrap gap-2 p-2 pt-0">
               <LikeButton showName={show.name} />
-              <form action={addShow.bind(null, show.id, show.name)}>
-                <button
-                  type="submit"
+              {user ? (
+                <form action={addShow.bind(null, show.id, show.name)}>
+                  <button
+                    type="submit"
+                    className="flex items-center gap-1 rounded bg-zinc-100 px-2 py-1 text-sm hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800"
+                  >
+                    {watchlist.some((item) => item.showId === show.id) ? (
+                      <BookmarkCheck className="size-4" aria-hidden />
+                    ) : (
+                      <BookmarkPlus className="size-4" aria-hidden />
+                    )}
+                    Watchlist
+                  </button>
+                </form>
+              ) : (
+                <Link
+                  href="/login"
                   className="flex items-center gap-1 rounded bg-zinc-100 px-2 py-1 text-sm hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800"
                 >
-                  {watchlist.includes(show.name) ? (
-                    <BookmarkCheck className="size-4" aria-hidden />
-                  ) : (
-                    <BookmarkPlus className="size-4" aria-hidden />
-                  )}
+                  <BookmarkPlus className="size-4" aria-hidden />
                   Watchlist
-                </button>
-              </form>
+                </Link>
+              )}
             </div>
           </li>
         ))}
